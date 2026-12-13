@@ -59,6 +59,7 @@ String NameList::get(int num) {
     returnStr.trim();
     return returnStr;
   }
+  return String();
 }
 
 Mac NameList::getMac(int num) {
