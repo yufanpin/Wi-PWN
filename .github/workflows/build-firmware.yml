@@ -30,7 +30,7 @@ jobs:
       - name: Compile firmware
         run: |
           arduino-cli compile \
-            --fqbn esp8266:esp8266:nodemcuv2:xtal=80,FlashSize=4M3m \
+            --fqbn esp8266:esp8266:nodemcuv2:xtal=80,eesz=4M3M \
             --output-dir build \
             arduino/Wi-PWN/Wi-PWN.ino
 
