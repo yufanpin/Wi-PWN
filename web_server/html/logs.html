@@ -1,0 +1,29 @@
+---
+title: logs.title
+js: logs
+layout: page
+---
+<div class="card-container">
+	<div class="settingsHeader button-header-2" style="display:inline-block;margin-bottom: 30px">
+		{% t logs.header %}
+	</div>
+	<div class="card log-toolbar">
+		<div class="row ta-c">
+			<div class="col-6 ta-l">
+				<label class="checkboxContainer"><input type="checkbox" name="autoRefresh" id="autoRefresh" value="true" checked><label class="checkbox" for="autoRefresh"></label>
+					{% t logs.auto %}
+				</label>
+			</div>
+			<div class="col-6 ta-r">
+				<a class="button" onclick="clearLogs()">{% t logs.clear %}</a>
+				<a class="button right" onclick="refreshLogs()">{% t logs.refresh %}</a>
+			</div>
+		</div>
+	</div>
+	<div class="card">
+		<pre id="logOutput" class="log-output">{% t logs.loading %}</pre>
+	</div>
+	<div class="card-content">
+		<span class="logs-hint">{% t logs.hint %}</span>
+	</div>
+</div>

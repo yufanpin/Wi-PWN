@@ -42,6 +42,7 @@ nav:
     control: "控制"
     settings: "设置"
     info: "信息"
+    logs: "日志"
 
 global:
     save: "保存"
@@ -53,7 +54,7 @@ global:
     name: "设备名"
     reboot: "重启"
     guide: "教程"
-    footer: "由 Sam Denty 设计 - @samdenty99"
+    footer: "基于 Sam Denty 的 Wi-PWN 项目 · CC BY-NC 4.0"
     translated-by: "由 $$ 翻译为中文"
 
 setup:
@@ -104,6 +105,9 @@ users:
     card-3:
         field-1: "MAC地址"
         button-1: "添加"
+    card-4:
+        header: "完整扫描（跨信道）"
+        hint: "默认只在当前信道嗅探，热点全程在线、已连接的设备不会被踢下线；勾选后会依次扫描已勾选网络的信道，期间热点可能短暂掉线。"
     strings:
         A: "保存列表已经损坏，立即重置？"
         B: "正在清空客户端列表..."
@@ -236,6 +240,13 @@ info:
         paragraph-2: "获取更多信息请登录Github上的页面： $$contributors page$$ 。"
     card-5:
         header: "包含的库"
+    card-6:
+        header: "许可与致谢"
+        paragraph-1: "本项目基于 Sam Denty 设计的 Wi-PWN 改造，源项目来自 Stefan Kremser（spacehuhn）的 esp8266_deauther。"
+        paragraph-2: "按 CC BY-NC 4.0 协议发布。界面使用 Waves.js 与 Material Design Icons。"
+        table:
+            A: "热点地址 / 客户端"
+            B: "已连接设备数"
     strings:
         A: "加载 sysinfo.json 失败"
         B: "OTA 更新"
@@ -243,6 +254,17 @@ info:
         D: "其他项目"
         E: "反馈错误"
         F: "其他项目"
+
+logs:
+    title: "日志"
+    header: "设备日志"
+    auto: "自动刷新"
+    clear: "清空"
+    refresh: "刷新"
+    loading: "正在加载日志..."
+    empty: "（暂无日志）"
+    cleared: "日志已清空"
+    hint: "日志来自设备内部环形缓冲（约 4KB），固件运行时实时写入；设备重启后缓冲会被清空。"
 
 error:
     title: "404"

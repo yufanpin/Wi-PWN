@@ -104,6 +104,7 @@ ESP8266HTTPUpdateServer httpUpdater;        // OTA Update server
 #include "Attack.h"
 #include "Settings.h"
 #include "SSIDList.h"
+#include "LogSerial.h"
 
 /* ========== DEBUG ========== */
 const bool debug = true;
@@ -164,7 +165,7 @@ void drawInterface() {
 #endif
 
 void startWifi() {
-  Serial.println("\nStarting WiFi AP:");
+  logSerial.println("\nStarting WiFi AP:");
   WiFi.mode(WIFI_AP_STA);
   wifi_set_promiscuous_rx_cb(sniffer);
   #ifdef USE_CAPTIVE_PORTAL
@@ -172,49 +173,49 @@ void startWifi() {
   #endif
   WiFi.softAP((const char*)settings.ssid.c_str(), (const char*)settings.password.c_str(), settings.apChannel, settings.ssidHidden); //for an open network without a password change to:  WiFi.softAP(ssid);
   if (settings.wifiClient && settings.ssidClient) {
-    Serial.print("Connecting to WiFi network '"+settings.ssidClient+"' using the password '"+settings.passwordClient+"' ");
+    logSerial.print("Connecting to WiFi network '"+settings.ssidClient+"' using the password '"+settings.passwordClient+"' ");
     if (settings.hostname) WiFi.hostname(settings.hostname);
     WiFi.begin((const char*)settings.ssidClient.c_str(), (const char*)settings.passwordClient.c_str());
     int conAtt = 0;
     while (WiFi.status() != WL_CONNECTED) {
       delay(500);
-      Serial.print(".");
+      logSerial.print(".");
       conAtt++;
       if (conAtt > 30) {
-        Serial.println("");
-        Serial.println("Failed to connect to '"+settings.ssidClient+"', skipping connection\n");
+        logSerial.println("");
+        logSerial.println("Failed to connect to '"+settings.ssidClient+"', skipping connection\n");
         goto startWifi;
       }
     }
     
-    Serial.println(" connected!");
-    Serial.print("IP address: ");
-    Serial.println(WiFi.localIP());
-    Serial.print("Netmask: ");
-    Serial.println(WiFi.subnetMask());
-    Serial.print("Gateway: ");
-    Serial.println(WiFi.gatewayIP());
-    Serial.println("");
+    logSerial.println(" connected!");
+    logSerial.print("IP address: ");
+    logSerial.println(WiFi.localIP());
+    logSerial.print("Netmask: ");
+    logSerial.println(WiFi.subnetMask());
+    logSerial.print("Gateway: ");
+    logSerial.println(WiFi.gatewayIP());
+    logSerial.println("");
   }
   startWifi:
-  Serial.println("SSID          : '" + settings.ssid+"'");
-  Serial.println("Password      : '" + settings.password+"'");
+  logSerial.println("SSID          : '" + settings.ssid+"'");
+  logSerial.println("Password      : '" + settings.password+"'");
   #ifdef USE_CAPTIVE_PORTAL
     if (settings.newUser == 0) {
       dnsServer.start(DNS_PORT, "*", apIP);
-      Serial.println("Captive Portal: Running");
-    } else {Serial.println("Captive Portal: Stopped");}
+      logSerial.println("Captive Portal: Running");
+    } else {logSerial.println("Captive Portal: Stopped");}
   #endif
-  if (settings.newUser == 1) {Serial.println("Redirecting to setup page");}
-  Serial.println("-----------------------------------------------");
-  if (settings.password.length() < 8) Serial.println("WARNING: password must have at least 8 characters!");
-  if (settings.ssid.length() < 1 || settings.ssid.length() > 32) Serial.println("WARNING: SSID length must be between 1 and 32 characters!");
+  if (settings.newUser == 1) {logSerial.println("Redirecting to setup page");}
+  logSerial.println("-----------------------------------------------");
+  if (settings.password.length() < 8) logSerial.println("WARNING: password must have at least 8 characters!");
+  if (settings.ssid.length() < 1 || settings.ssid.length() > 32) logSerial.println("WARNING: SSID length must be between 1 and 32 characters!");
   wifiMode = "ON";
 }
 
 void stopWifi() {
-  Serial.println("stopping WiFi AP");
-  Serial.println("-----------------------------------------------");
+  logSerial.println("stopping WiFi AP");
+  logSerial.println("-----------------------------------------------");
   WiFi.disconnect();
   wifi_set_opmode(STATION_MODE);
   wifiMode = "OFF";
@@ -251,6 +252,9 @@ void load404() {
 void loadInfoHTML(){
   sendFile(200, "text/html", data_info_HTML, sizeof(data_info_HTML), false);
 }
+void loadLogsHTML(){
+  sendFile(200, "text/html", data_logs_HTML, sizeof(data_logs_HTML), false);
+}
 
 void loadScanJS() {
   sendFile(200, "text/javascript", data_scan_JS, sizeof(data_scan_JS), false);
@@ -273,6 +277,9 @@ void loadSettingsJS() {
 }
 void loadInfoJS() {
   sendFile(200, "text/javascript", data_info_JS, sizeof(data_info_JS), false);
+}
+void loadLogsJS() {
+  sendFile(200, "text/javascript", data_logs_JS, sizeof(data_logs_JS), false);
 }
 void loadFunctionsJS() {
   sendFile(200, "text/javascript", data_functions_JS, sizeof(data_functions_JS), false);
@@ -310,17 +317,17 @@ void loadRedirectHTML() {
 
   void saveCaptiveData(String user, String passwd){
     File file = SPIFFS.open("/wipwn.log", "a");
-    if (!file) { Serial.println("File open failed"); }
+    if (!file) { logSerial.println("File open failed"); }
     file.println("[" + settings.ssid + "] " + user + ":" + passwd + "<br>");
   };
 
   void readCaptiveData(){
     String line;
     File file = SPIFFS.open("/wipwn.log", "r");
-    if (!file) { Serial.println("file open failed"); }
-    Serial.println("====== Reading from SPIFFS file =======");
+    if (!file) { logSerial.println("file open failed"); }
+    logSerial.println("====== Reading from SPIFFS file =======");
     while(file.available()) { line += file.readStringUntil('\n'); }
-    Serial.println(line);
+    logSerial.println(line);
     server.send(200, "text/html", line);
 }
 #endif
@@ -370,7 +377,10 @@ void selectAP() {
 void startClientScan() {
   if (server.hasArg("time") && apScan.getFirstTarget() > -1 && !clientScan.sniffing) {
     server.send(200, "text/json", "true");
-    clientScan.start(server.arg("time").toInt());
+    /* full=1 时才做跨信道的「完整扫描」（会短暂影响热点，客户端可能被踢）。
+       默认不传 full —— 只在当前信道嗅探，SoftAP 与 STA 都保持在线，客户端不会断连。 */
+    bool full = server.hasArg("full") && server.arg("full") == "1";
+    clientScan.start(server.arg("time").toInt(), full);
     attack.stopAll();
   } else server.send( 200, "text/json", "ERROR: No selected Wi-Fi networks!");
 }
@@ -380,6 +390,17 @@ void sendClientResults() {
 }
 void sendClientScanTime() {
   server.send( 200, "text/json", (String)settings.clientScanTime );
+}
+
+/* 设备日志：把环形缓冲区里的内容以 JSON 返回，供后台「日志」页面显示 */
+void sendLogs() {
+  server.send( 200, "text/json", logBuffer.toJson() );
+}
+
+/* 清空日志缓冲区 */
+void clearLogs() {
+  logBuffer.clear();
+  server.send( 200, "text/json", "true" );
 }
 
 void selectClient() {
@@ -433,18 +454,18 @@ void addClient(){
   if(server.hasArg("mac") && server.hasArg("name")){
     String macStr = server.arg("mac");
     macStr.replace(":","");
-    Serial.println("add "+macStr+" - "+server.arg("name"));
+    logSerial.println("add "+macStr+" - "+server.arg("name"));
     if(macStr.length() < 12 || macStr.length() > 12) server.send( 200, "text/json", "false");
     else{
       Mac _newClient;
       for(int i=0;i<6;i++){
         const char* val = macStr.substring(i*2,i*2+2).c_str();
         uint8_t valByte = strtoul(val, NULL, 16);
-        Serial.print(valByte,HEX);
-        Serial.print(":");
+        logSerial.print(valByte,HEX);
+        logSerial.print(":");
         _newClient.setAt(valByte,i);
       }
-      Serial.println();
+      logSerial.println();
       nameList.add(_newClient,server.arg("name"));
       server.send( 200, "text/json", "true");
     }
@@ -538,7 +559,7 @@ void enableRandom() {
 }
 
 void startDetector() {
-  Serial.println("Starting Deauth Detector in 1 second...");
+  logSerial.println("Starting Deauth Detector in 1 second...");
   server.send( 200, "text/json", "true");
 
   delay(1000); //TODO: Fix this
@@ -718,7 +739,7 @@ void setup() {
   digitalWrite(16, LOW);
 #endif
   
-  Serial.begin(115200);
+  logSerial.begin(115200);
 
   attackMode_deauth = "START";
   attackMode_beacon = "START";
@@ -764,6 +785,7 @@ void setup() {
     server.on("/control.html", loadControlHTML);
     server.on("/settings.html", loadSettingsHTML);
     server.on("/info.html", loadInfoHTML);
+    server.on("/logs.html", loadLogsHTML);
 
     /* HTML */
     #ifndef USE_CAPTIVE_PORTAL
@@ -776,6 +798,7 @@ void setup() {
     server.on("/control", loadControlHTML);
     server.on("/settings", loadSettingsHTML);
     server.on("/info", loadInfoHTML);
+    server.on("/logs", loadLogsHTML);
   
     /* JS */
     server.on("/js/scan.js", loadScanJS);
@@ -785,6 +808,7 @@ void setup() {
     server.on("/js/control.js", loadControlJS);
     server.on("/js/settings.js", loadSettingsJS);
     server.on("/js/info.js", loadInfoJS);
+    server.on("/js/logs.js", loadLogsJS);
     server.on("/js/functions.js", loadFunctionsJS);
   
     /* CSS */
@@ -798,6 +822,8 @@ void setup() {
     server.on("/ClientScan.json", startClientScan);
     server.on("/ClientScanResults.json", sendClientResults);
     server.on("/ClientScanTime.json", sendClientScanTime);
+    server.on("/logs.json", sendLogs);
+    server.on("/logsClear.json", clearLogs);
     server.on("/clientSelect.json", selectClient);
     server.on("/setName.json", setClientName);
     server.on("/addClientFromList.json", addClientFromList);
@@ -891,7 +917,7 @@ void setup() {
 #endif
 
   if(debug){
-    Serial.println("\nStarting...\n");
+    logSerial.println("\nStarting...\n");
 #ifndef USE_DISPLAY
     delay(1600);
     pinMode(0, INPUT);
@@ -905,7 +931,7 @@ void loop() {
     curTime = millis();
     if(curTime - prevTime >= settings.detectorScanTime){
       prevTime = curTime;
-      Serial.println((String)dC+" - channel "+(String)curChannel);
+      logSerial.println((String)dC+" - channel "+(String)curChannel);
       
       if(dC >= 2){
         if(settings.invertAlertPin) digitalWrite(settings.alertPin, LOW);
@@ -926,7 +952,10 @@ void loop() {
     server.handleClient();
   } else {
     if (clientScan.sniffing) {
-      if (clientScan.stop()) startWifi();
+      /* 只有「完整扫描」模式才需要重建 WiFi（那种模式下 SoftAP 被主动关掉了）。
+         默认的单信道嗅探全程没有动 SoftAP/STA，这里什么都不做，
+         已连上来的手机也就不会被踢下线。 */
+      if (clientScan.stop() && clientScan.fullScan) startWifi();
     } else {
       #ifdef USE_CAPTIVE_PORTAL
         dnsServer.processNextRequest();
@@ -935,8 +964,8 @@ void loop() {
       attack.run();
     }
   
-    if(Serial.available()){
-      String input = Serial.readString();
+    if(logSerial.available()){
+      String input = logSerial.readString();
       if(input == "reset" || input == "reset\n" || input == "reset\r" || input == "reset\r\n"){
         settings.reset();
       }
@@ -954,9 +983,9 @@ void loop() {
         if(gpio0LowSince == 0) gpio0LowSince = millis();
         if(millis() - gpio0LowSince >= 2000 && millis() > 10000) {
         gpio0LowSince = 0; /* 重新武装 */
-        Serial.println("FLASH button (GPIO0) pressed!");
+        logSerial.println("FLASH button (GPIO0) pressed!");
         if(apScan.selectedSum == 0) {
-          Serial.println("No networks selected... selecting & deauthing all networks");
+          logSerial.println("No networks selected... selecting & deauthing all networks");
           digitalWrite(settings.ledPin, !settings.pinStateOff);
           delay(50);
           digitalWrite(settings.ledPin, settings.pinStateOff);
@@ -969,7 +998,7 @@ void loop() {
            button_delay++;
            delay(100);
            if(button_delay == 10){
-              Serial.println("Button held down... selecting & deauthing all networks");
+              logSerial.println("Button held down... selecting & deauthing all networks");
               digitalWrite(settings.ledPin, settings.pinStateOff);
               delay(50);
               digitalWrite(settings.ledPin, !settings.pinStateOff);
@@ -993,7 +1022,7 @@ void loop() {
             digitalWrite(settings.ledPin, !settings.pinStateOff);
             delay(50);
             digitalWrite(settings.ledPin, settings.pinStateOff);
-            Serial.println("Button quickly pressed... toggling deauth attack");
+            logSerial.println("Button quickly pressed... toggling deauth attack");
             attack.start(0);
           }
         }

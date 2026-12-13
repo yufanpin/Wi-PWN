@@ -13,6 +13,8 @@ var versionCell = getE("version"),
 	sdk = getE("sdk"),
 	bootmode = getE("bootmode"),
 	uptime = getE("uptime"),
+	apip = getE("apip"),
+	apclients = getE("apclients"),
 	fm, fz, bm, bv, fi, ci, sk, dp, ut, bp, ip, gw;
 
 function getData() {
@@ -51,6 +53,8 @@ function getData() {
 		uptime.innerHTML = new Date(ut * 1000).toISOString().substr(11, 8);;
 		ipaddress.innerHTML = ip;
 		gateway.innerHTML = gw;
+		apip.innerHTML = res.apip;
+		apclients.innerHTML = "{% t info.card-6.table.B %} " + res.apclients;
 		versionCell.innerHTML = version;
 		fadeIn();
 	}, function() {
@@ -66,9 +70,9 @@ function bytesToSize(bytes) {
    return Math.round(bytes / Math.pow(1024, i), 2) + '' + sizes[i];
 };
 
-function checkUpdate() {
-	window.open("https://samdenty99.github.io/r?https://Wi-PWN.samdd.me/update?installed="+version+"&sdk="+sk+"&freememory="+fm+"&flashsize="+fz+"&bootmode="+bm+"&bootversion="+bv+"&flashid="+fi+"&chipid="+ci+"&deauthpackets="+dp+"&beaconpackets="+bp+"&ipaddress="+ip+"&gateway="+gw,'_blank');
-}
+/* 上游这里有个「检查更新」按钮，点开会把设备指纹（芯片 ID、内存、IP 等）
+   通过 samdenty99.github.io 的跳转服务发到第三方服务器。属于不必要的对外上报，
+   已移除。设备固件升级请直接用云端编译产物刷写。 */
 {% comment %}
 var input = document.getElementById("update"),
 	label    = input.nextElementSibling,

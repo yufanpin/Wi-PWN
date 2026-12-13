@@ -43,7 +43,7 @@ function minifyCSS(css) {
 }
 
 // ---- 3. 渲染 HTML 页面 ----
-const htmlPages = ['index','users','attack','detector','settings','control','info','setup','404'];
+const htmlPages = ['index','users','attack','detector','settings','control','info','logs','setup','404'];
 const htmlOutputs = {}; // resource key -> content string
 for (const p of htmlPages) {
   const out = renderPage(p + '.html', ctx);
@@ -52,7 +52,7 @@ for (const p of htmlPages) {
 }
 
 // ---- 4. 渲染 JS 文件（含 Liquid 翻译标签）----
-const jsFiles = ['attack','control','detector','functions','info','scan','settings','users'];
+const jsFiles = ['attack','control','detector','functions','info','logs','scan','settings','users'];
 const jsOutputs = {};
 for (const j of jsFiles) {
   // 剥离 Jekyll front matter（JS 文件同样以 --- 开头，不剥离会导致浏览器端语法错误）

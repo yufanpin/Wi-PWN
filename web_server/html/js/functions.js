@@ -7,7 +7,7 @@ var version = "9.0",
 	saveStatus = getE('spinner-container'),
 	mainWrap = document.getElementsByClassName("main-wrap")[0];
 
-console.log('%c _ _ _ _     _____ _ _ _ _____ \n| | | |_|___|  _  | | | |   | |\n| | | | |___|   __| | | | | | |\n|_____|_|   |__|  |_____|_|___|\n%c                   Version %c' + version + '\n\n%cSource code available at\n%cwww.github.com/samdenty99/Wi-PWN', 'color:#369BF2', 'color:#ff6c00', 'color:#ce5a2c', 'color:#359c64', 'color:#2dc572')
+console.log('%c _ _ _ _     _____ _ _ _ _____ \n| | | |_|___|  _  | | | |   | |\n| | | | |___|   __| | | | | | |\n|_____|_|   |__|  |_____|_|___|\n%c                   Version %c' + version + '', 'color:#369BF2', 'color:#ff6c00', 'color:#ce5a2c')
 
 function notify(msg, closeAfter) {
 	if (msg) {
@@ -62,9 +62,9 @@ function log(one, two, three) {
 			color = "#de363c"
 	}
 	if (typeof three !== 'undefined')
-		console.log('%c[wi-pwn.samdd.me] %c' + one, 'color:' + color, 'color:#777', two)
+		console.log('%c[wi-pwn] %c' + one, 'color:' + color, 'color:#777', two)
 	else
-		console.log('%c[wi-pwn.samdd.me] ', 'color:' + color, one)
+		console.log('%c[wi-pwn] ', 'color:' + color, one)
 }
 
 
@@ -216,8 +216,12 @@ if (typeof window !== 'undefined') {
 	link.href = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAADFBMVEU7kPA5i+Q5jOgqPkyt+AKBAAAAA3RSTlP9DX3ccFeRAAAAS0lEQVR4XmMIjVoayhDKwBDKEMHAoMoQwMDAyuBw+A8jg/Pn/wcZmv/8P8TQ8N+eiaHB/gyI+MDE4MD/h5HBgfkwI1gxWBvYALBRAJ1UFdKnTdr/AAAAAElFTkSuQmCC';
 	document.getElementsByTagName('head')[0].appendChild(link);
 
-/* Dynamically add footer */
-	document.getElementsByTagName("footer")[0].innerHTML = "<div class=footer><ul><li><a href=https://samdenty99.github.io/r?https://github.com/samdenty99/Wi-PWN?wi-pwn=" + version + " target=blank_ style=color:#fff;font-weight:400><b>Wi-PWN</b> &copy; 2017</a><li><a href=https://samdenty99.github.io/r?https://github.com/samdenty99/Wi-PWN?wi-pwn=" + version + " target=blank_>GitHub</a><li><a href=https://samdenty99.github.io/r?https://wi-pwn.samdd.me/discord?wi-pwn=" + version + " target=blank_>Discord</a><li><a href=https://samdenty99.github.io/r?https://github.com/samdenty99/Wi-PWN/wiki?wi-pwn=" + version + " target=blank_>{% t global.guide %}</a></ul></div><a href=https://samdenty99.github.io/about?wi-pwn=" + version + " target=blank_ class=sub-section-attribution>{% t global.footer %}{% if site.translations[site.lang].translation.name %}, {{site.translations[site.lang].global.translated-by | replace_first: '$$', site.translations[site.lang].translation.name }}.{% endif %}</a>";
+/* Dynamically add footer
+   注意：上游版本在这里塞了一排指向 samdenty99.github.io 跳转服务的推广链接
+   （Wi-PWN / GitHub / Discord / 教程），点任意一项都要先经过第三方的 redirect 页面。
+   本项目是用户自己的 fork，这些推广没有意义，已全部移除；
+   只保留许可证要求的简短署名，不再有任何外链。 */
+	document.getElementsByTagName("footer")[0].innerHTML = "<div class=footer><ul><li><b>Wi-PWN</b> v" + version + "<li>{% t global.footer %}</ul></div>";
 
 /* Dynamically add spinner */
 	document.getElementById("spinner-container").innerHTML = "<svg class=spinner viewBox='0 0 66 66'><circle class=path cx=33 cy=33 fill=none r=30 stroke-linecap=round stroke-width=6></circle></svg> <svg class=success-svg viewBox='0 0 1000 1000'><path d=M908.3,132.5L336.7,704.2l-245-245L10,540.8l326.7,326.7l81.7-81.7L990,214.2L908.3,132.5z /></svg> <svg class=failed-svg viewBox='0 0 19 19'><line stroke-width=2 x1=1 x2=18 y1=1 y2=18></line><line stroke-width=2 x1=18 x2=1 y1=1 y2=18></line></svg>"

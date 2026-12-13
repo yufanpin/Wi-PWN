@@ -1,4 +1,5 @@
 #include "ClientScan.h"
+#include "LogSerial.h"
 
 ClientScan::ClientScan() {
   broadcast.set(0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
@@ -9,10 +10,10 @@ void ClientScan::clearList() {
   clients._clear();
 }
 
-void ClientScan::start(int _time) {
+void ClientScan::start(int _time, bool _full) {
   digitalWrite(settings.ledPin, !settings.pinStateOff);
-  Serial.println();
-  Serial.println("starting client scan");
+  logSerial.println();
+  logSerial.println("starting client scan");
 
   clearList();
   for (int i = 0; i < maxClientScanResults; i++) {
@@ -25,6 +26,7 @@ void ClientScan::start(int _time) {
   results = 0;
   timeout = _time;
   sniffing = true;
+  fullScan = _full;
 
   channelsNum = 0;
   curChannel = 0;
@@ -38,14 +40,34 @@ void ClientScan::start(int _time) {
     }
   }
 
-  wifi_promiscuous_enable(0);
-  WiFi.disconnect();
-  wifi_set_opmode(STATION_MODE);
-  wifi_set_channel(channels[curChannel]);
-  wifi_promiscuous_enable(1);
+  /* ==== 关键：默认不破坏任何已有连接 ================================
+     旧实现是：
+         WiFi.disconnect();                       // 断开 STA
+         wifi_set_opmode(STATION_MODE);           // 关闭 SoftAP  ← 手机直接掉线
+         wifi_set_channel(channels[curChannel]);  // 跨信道跳（AP 信道跟着变）
+     ESP8266 只有一颗射频，SoftAP / STA / 混杂嗅探共用它：
+         关掉 SoftAP  → 已连上来的客户端必然被踢
+         改变 AP 信道 → 已关联的客户端同样会掉线
+     这正是用户反馈的「一开客户端扫描就断连」。
 
-  if (debug) Serial.println("set channel to " + (String)channels[curChannel]);
-  curChannel++;
+     现在默认只做最小干预：SoftAP 保持在线、STA 保持关联、射频不切信道，
+     仅打开混杂模式开始嗅探当前信道。
+     只有显式请求「完整扫描」(full=1) 时才走旧的跨信道流程。 */
+  wifi_promiscuous_enable(0);
+  if (fullScan && channelsNum > 0) {
+    /* 完整扫描：按用户勾选的 AP 信道依次嗅探。
+       会改变射频信道，SoftAP 也会跟着换信道，客户端可能掉线 —— 属于用户显式选择的行为。 */
+    WiFi.disconnect();
+    wifi_set_opmode(STATION_MODE);
+    wifi_set_channel(channels[curChannel]);
+    logSerial.println("full scan: set channel to " + (String)channels[curChannel]);
+    curChannel++;
+  } else {
+    /* 默认模式：保持在当前射频信道，SoftAP 与 STA 都不动 */
+    sniffChannel = WiFi.channel();
+    logSerial.println("sniffing on current channel " + (String)sniffChannel + " (hotspot stays online)");
+  }
+  wifi_promiscuous_enable(1);
 
   startTime = millis();
   sniffing = true;
@@ -53,8 +75,9 @@ void ClientScan::start(int _time) {
 
 bool ClientScan::stop() {
   long curTime = millis();
-  if (curTime - startTime >= (timeout * 1000) / channelsNum && curChannel < channelsNum) {
-    if (debug) Serial.println("changing to channel " + (String)channels[curChannel]);
+  /* 完整扫描模式才跨信道跳转；注意 channelsNum 为 0 时不能做除法 */
+  if (fullScan && channelsNum > 0 && curTime - startTime >= (timeout * 1000) / channelsNum && curChannel < channelsNum) {
+    if (debug) logSerial.println("changing to channel " + (String)channels[curChannel]);
     wifi_set_channel(channels[curChannel]);
     curChannel++;
   }
@@ -62,19 +85,19 @@ bool ClientScan::stop() {
     sniffing = false;
     wifi_promiscuous_enable(0);
 
-    Serial.println("stopping client scan after " + (String)(curTime - startTime) + "ms");
+    logSerial.println("stopping client scan after " + (String)(curTime - startTime) + "ms");
     if (debug) {
       for (int i = 0; i < results && i < maxClientScanResults; i++) {
-        Serial.print(i);
-        Serial.print(": ");
-        Serial.print(getClientPackets(i));
-        Serial.print(" ");
-        Serial.print(getClientVendor(i));
-        Serial.print(" ");
-        Serial.print(getClientMac(i).toString());
-        /*Serial.print(" ");
-          Serial.print(getClientSelected(i));*/
-        Serial.println();
+        logSerial.print(i);
+        logSerial.print(": ");
+        logSerial.print(getClientPackets(i));
+        logSerial.print(" ");
+        logSerial.print(getClientVendor(i));
+        logSerial.print(" ");
+        logSerial.print(getClientMac(i).toString());
+        /*logSerial.print(" ");
+          logSerial.print(getClientSelected(i));*/
+        logSerial.println();
       }
     }
     digitalWrite(settings.ledPin, settings.pinStateOff);
@@ -107,11 +130,11 @@ void ClientScan::packetSniffer(uint8_t *buf, uint16_t len) {
           packets[clientNum]++;
           if (clientNum == -1 && results < maxClientScanResults) {
             if (debug) {
-              Serial.print("found: ");
+              logSerial.print("found: ");
               from._print();
-              Serial.print(" => ");
+              logSerial.print(" => ");
               to._print();
-              Serial.println("");
+              logSerial.println("");
             }
           }
         }
@@ -200,7 +223,7 @@ size_t ClientScan::getSize(){
 void ClientScan::send() {
   size_t _size = getSize();
   sendHeader(200, "text/json", _size);
-  if (debug) Serial.println("getting settings json ("+(String)_size+")");
+  if (debug) logSerial.println("getting settings json ("+(String)_size+")");
 
   String json;
   sendToBuffer("{\"clients\":[");
@@ -234,6 +257,6 @@ void ClientScan::send() {
 
   sendBuffer();
 
-  if(debug) Serial.println("\ndone");
+  if(debug) logSerial.println("\ndone");
 
 }

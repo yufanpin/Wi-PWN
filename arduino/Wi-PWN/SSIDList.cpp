@@ -1,7 +1,8 @@
 #include "SSIDList.h"
+#include "LogSerial.h"
 
 SSIDList::SSIDList() {
-  if (listAdr + SSIDListLength * SSIDLength > 4096) Serial.println("WARNING: EEPROM overflow!");
+  if (listAdr + SSIDListLength * SSIDLength > 4096) logSerial.println("WARNING: EEPROM overflow!");
 }
 
 void SSIDList::load() {
@@ -83,7 +84,7 @@ void SSIDList::remove(int num) {
 }
 
 void SSIDList::save() {
-  if (debug) Serial.print("saving SSIDList...");
+  if (debug) logSerial.print("saving SSIDList...");
   EEPROM.write(lenAdr, len);
   for (int i = 0; i < len; i++) {
     for (int h = 0; h < SSIDLength; h++) {
@@ -92,7 +93,7 @@ void SSIDList::save() {
     EEPROM.write(encAdr + i, encrypted[i]);
   }
   EEPROM.commit();
-  if (debug) Serial.println("done");
+  if (debug) logSerial.println("done");
 }
 
 void SSIDList::_random() {

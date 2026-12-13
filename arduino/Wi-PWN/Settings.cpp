@@ -1,4 +1,5 @@
 #include "Settings.h"
+#include "LogSerial.h"
 
 Settings::Settings() {
   uint8_t tempMAC[6];
@@ -7,22 +8,22 @@ Settings::Settings() {
 }
 
 void Settings::syncMacInterface(){
-  if(debug) Serial.println("Trying to sync the MAC addr with settings");
+  if(debug) logSerial.println("Trying to sync the MAC addr with settings");
   if(isSettingsLoaded){
     Mac macToSync;
     if(isMacAPRand){
       macToSync.randomize();
       wifi_set_macaddr(SOFTAP_IF, macToSync._get());
-      if(debug) Serial.println("Synced with a random mac addr : " + macToSync.toString());
+      if(debug) logSerial.println("Synced with a random mac addr : " + macToSync.toString());
     }else if(macAP.valid()){
       macToSync = macAP;
       wifi_set_macaddr(SOFTAP_IF, macToSync._get());
-      if(debug) Serial.println("Synced with saved mac addr : " + macToSync.toString());
+      if(debug) logSerial.println("Synced with saved mac addr : " + macToSync.toString());
     }else{
-      if(debug) Serial.println("Could not sync because of invalid settings !");
+      if(debug) logSerial.println("Could not sync because of invalid settings !");
     }
   }else{
-    if(debug) Serial.println("Could not sync because settings are not loaded !");
+    if(debug) logSerial.println("Could not sync because settings are not loaded !");
   }
 }
 
@@ -43,15 +44,15 @@ void Settings::setLedPin(int newLedPin){
 
 void Settings::load() {
   if (EEPROM.read(checkNumAdr) != 0 && EEPROM.read(checkNumAdr) != checkNum) {
-    Serial.println("");
-    Serial.println("ERROR: Checknum mismatch! Current checknum=" + (String)checkNum + "; stored checknum=" + (String)EEPROM.read(checkNumAdr));
-    Serial.println("");
+    logSerial.println("");
+    logSerial.println("ERROR: Checknum mismatch! Current checknum=" + (String)checkNum + "; stored checknum=" + (String)EEPROM.read(checkNumAdr));
+    logSerial.println("");
     reset();
     return;
   } else {
-    Serial.println("");
-    Serial.println("Current checknum=" + (String)checkNum + "; stored checknum=" + (String)EEPROM.read(checkNumAdr));
-    Serial.println("");
+    logSerial.println("");
+    logSerial.println("Current checknum=" + (String)checkNum + "; stored checknum=" + (String)EEPROM.read(checkNumAdr));
+    logSerial.println("");
   }
 
   ssidLen = EEPROM.read(ssidLenAdr);
@@ -117,8 +118,8 @@ void Settings::load() {
 }
 
 void Settings::reset() {
-  Serial.println("reset() checknum=" + (String)checkNum + ", EEPROM=" + (String)EEPROM.read(checkNumAdr));
-  if (debug) Serial.print("reset settings...");
+  logSerial.println("reset() checknum=" + (String)checkNum + ", EEPROM=" + (String)EEPROM.read(checkNumAdr));
+  if (debug) logSerial.print("reset settings...");
 
   ssid = "Wi-PWN";
   password = "";
@@ -157,7 +158,7 @@ void Settings::reset() {
   detectorScanTime = 200;
   pins = "000000";
   pinNames = "Pin 3;Pin 4;Pin 5;Pin 6;Pin 7;Pin 8"; 
-  if (debug) Serial.println("Reset complete!");
+  if (debug) logSerial.println("Reset complete!");
 
   save();
 }
@@ -223,39 +224,39 @@ void Settings::save() {
 
   /*int i=0;
   int pinNumber = 3;
-  Serial.println("START");
+  logSerial.println("START");
   while (i < 6)
   {  
      int pinState = pins[i++];
      if (pinState == 49) {
-      Serial.println("Making high: " + (String)pinNumber);
+      logSerial.println("Making high: " + (String)pinNumber);
      }
-     Serial.println((String)pinNumber + (String)": " + pinState);
+     logSerial.println((String)pinNumber + (String)": " + pinState);
      pinNumber++;
   }
-  Serial.println("END");*/
+  logSerial.println("END");*/
 
   if (debug) {
     info();
-    Serial.println("settings saved!");
+    logSerial.println("settings saved!");
   }
 }
 
 void Settings::info() {
-  Serial.println("");
-  Serial.println("Settings:");
-  Serial.println("  SSID            : '" + ssid + "'\t\t\t|  characters='" + (String)ssidLen + "'\t\t|  hidden='"+(String)ssidHidden+"'\t\t|  channel='"+(String)apChannel+"'\t\t|");
-  Serial.println("  Password        : '" + password + "'\t\t|  characters='" + (String)passwordLen + "'\t\t|");
-  Serial.println("  Scan            : hidden-networks='" + (String)apScanHidden + "'\t\t|  client-scan-time='" + (String)clientScanTime + "'\t|");
-  Serial.println("  Attack          : timeout='" + (String)attackTimeout + "'\t\t\t|  packet_rate='" + (String)attackPacketRate + "'\t\t|  deauth_reason='" + (String)(int)deauthReason + "'");
-  Serial.println("  Interface       : dark-mode='" + (String)darkMode + "'\t\t|  new-user='" + (String)newUser + "'\t\t\t|  cache='" + (String)cache + " ("+(String)serverCache+"s)'");
-  Serial.println("  LED Indicator   : enable='" + (String)useLed + "'\t\t\t|  pin='" + (String)ledPin + "'\t\t\t|");
-  Serial.println("  MAC AP          : default='" + defaultMacAP.toString()+"'\t|  saved='" + macAP.toString()+"'\t|  random='" + (String)isMacAPRand + "'");
-  Serial.println("  Beacons         : mac-change-interval='" + (String)multiAttacks + "'\t|  " + "1s-interval='" + (String)beaconInterval + "");
-  Serial.println("  Deauth Detector : all-channels='" + (String)detectorAllChannels + "'\t\t|  channel='" + (String)detectorChannel + "'\t\t\t|  alert-pin='" + (String)alertPin + "'\t|  invert-pin='" + (String)invertAlertPin + "'\t|  scan-time='" + (String)detectorScanTime + "'");
-  Serial.println("  Other           : channel-hopping='" + (String)channelHop + "'\t\t|  multiple-aps='" + (String)multiAPs + "'\t\t|  multiple-attacks='" + (String)multiAttacks + "'");
-  Serial.println("  PIN Control     : state='" + (String)pins + "'\t\t|  names='" + (String)pinNames + "'");
-  Serial.println("");
+  logSerial.println("");
+  logSerial.println("Settings:");
+  logSerial.println("  SSID            : '" + ssid + "'\t\t\t|  characters='" + (String)ssidLen + "'\t\t|  hidden='"+(String)ssidHidden+"'\t\t|  channel='"+(String)apChannel+"'\t\t|");
+  logSerial.println("  Password        : '" + password + "'\t\t|  characters='" + (String)passwordLen + "'\t\t|");
+  logSerial.println("  Scan            : hidden-networks='" + (String)apScanHidden + "'\t\t|  client-scan-time='" + (String)clientScanTime + "'\t|");
+  logSerial.println("  Attack          : timeout='" + (String)attackTimeout + "'\t\t\t|  packet_rate='" + (String)attackPacketRate + "'\t\t|  deauth_reason='" + (String)(int)deauthReason + "'");
+  logSerial.println("  Interface       : dark-mode='" + (String)darkMode + "'\t\t|  new-user='" + (String)newUser + "'\t\t\t|  cache='" + (String)cache + " ("+(String)serverCache+"s)'");
+  logSerial.println("  LED Indicator   : enable='" + (String)useLed + "'\t\t\t|  pin='" + (String)ledPin + "'\t\t\t|");
+  logSerial.println("  MAC AP          : default='" + defaultMacAP.toString()+"'\t|  saved='" + macAP.toString()+"'\t|  random='" + (String)isMacAPRand + "'");
+  logSerial.println("  Beacons         : mac-change-interval='" + (String)multiAttacks + "'\t|  " + "1s-interval='" + (String)beaconInterval + "");
+  logSerial.println("  Deauth Detector : all-channels='" + (String)detectorAllChannels + "'\t\t|  channel='" + (String)detectorChannel + "'\t\t\t|  alert-pin='" + (String)alertPin + "'\t|  invert-pin='" + (String)invertAlertPin + "'\t|  scan-time='" + (String)detectorScanTime + "'");
+  logSerial.println("  Other           : channel-hopping='" + (String)channelHop + "'\t\t|  multiple-aps='" + (String)multiAPs + "'\t\t|  multiple-attacks='" + (String)multiAttacks + "'");
+  logSerial.println("  PIN Control     : state='" + (String)pins + "'\t\t|  names='" + (String)pinNames + "'");
+  logSerial.println("");
 }
 
 size_t Settings::getSize() {
@@ -301,7 +302,7 @@ size_t Settings::getSize() {
 }
 
 void Settings::send() {
-  if (debug) Serial.println("getting settings json");
+  if (debug) logSerial.println("getting settings json");
   sendHeader(200, "text/json", getSize());
 
   String json = "{";
@@ -341,7 +342,7 @@ void Settings::send() {
   sendToBuffer(json);
   sendBuffer();
 
-  if (debug) Serial.println("\ndone");
+  if (debug) logSerial.println("\ndone");
 
 }
 
@@ -355,6 +356,8 @@ size_t Settings::getSysInfoSize() {
   json += "\"uptime\":\"" + (String)millis() + "\",";
   json += "\"ipaddress\":\"" + (String)WiFi.localIP().toString() + "\",";
   json += "\"gateway\":\"" + (String)WiFi.gatewayIP().toString() + "\",";
+  json += "\"apip\":\"" + WiFi.softAPIP().toString() + "\",";
+  json += "\"apclients\":\"" + (String)WiFi.softAPgetStationNum() + "\",";
   json += "\"bootmode\":\"" + (String)ESP.getBootMode() + "\",";
   json += "\"bootversion\":\"" + (String)ESP.getBootVersion() + "\",";
   json += "\"sdkversion\":\"" + (String)ESP.getSdkVersion() + "\",";
@@ -368,7 +371,7 @@ size_t Settings::getSysInfoSize() {
 }
 
 void Settings::sendSysInfo() {
-  if (debug) Serial.println("getting sysinfo json");
+  if (debug) logSerial.println("getting sysinfo json");
   sendHeader(200, "text/json", getSysInfoSize());
   
   String json = "{";
@@ -378,6 +381,8 @@ void Settings::sendSysInfo() {
   json += "\"uptime\":\"" + (String)millis() + "\",";
   json += "\"ipaddress\":\"" + (String)WiFi.localIP().toString() + "\",";
   json += "\"gateway\":\"" + (String)WiFi.gatewayIP().toString() + "\",";
+  json += "\"apip\":\"" + WiFi.softAPIP().toString() + "\",";
+  json += "\"apclients\":\"" + (String)WiFi.softAPgetStationNum() + "\",";
   json += "\"bootmode\":\"" + (String)ESP.getBootMode() + "\",";
   json += "\"bootversion\":\"" + (String)ESP.getBootVersion() + "\",";
   json += "\"sdkversion\":\"" + (String)ESP.getSdkVersion() + "\",";
@@ -388,6 +393,6 @@ void Settings::sendSysInfo() {
   sendToBuffer(json);
   sendBuffer();
 
-  if (debug) Serial.println("\ndone");
+  if (debug) logSerial.println("\ndone");
 
 }

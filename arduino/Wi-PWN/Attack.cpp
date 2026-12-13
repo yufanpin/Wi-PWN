@@ -1,10 +1,11 @@
 #include "Attack.h"
+#include "LogSerial.h"
 
 Attack::Attack() {
 }
 
 void Attack::generate() {
-  if (debug) Serial.print("\n generating MACs...");
+  if (debug) logSerial.print("\n generating MACs...");
 
   Mac _randomBeaconMac;
   uint8_t _randomMacBuffer[6];
@@ -14,7 +15,7 @@ void Attack::generate() {
   do {
     _randomBeaconMac.randomize();
   } while (beaconAdrs.add(_randomBeaconMac) >= 0);
-  if (debug) Serial.println("done");
+  if (debug) logSerial.println("done");
 
   macListChangeCounter = 0;
 }
@@ -109,10 +110,10 @@ bool Attack::send() {
   if (wifi_send_pkt_freedom(packet, packetSize, 0) == -1) {
     /*
       if(debug){
-      Serial.print(packetSize);
-      Serial.print(" : ");
+      logSerial.print(packetSize);
+      logSerial.print(" : ");
       PrintHex8(packet, packetSize);
-      Serial.println("");
+      logSerial.println("");
       }
     */
     return false;
@@ -124,9 +125,9 @@ bool Attack::send() {
 void Attack::changeRandom(int num){
   randomMode = !randomMode;
   randomInterval = num;
-  if(debug) Serial.println("changing randomMode: " + (String)randomMode);
+  if(debug) logSerial.println("changing randomMode: " + (String)randomMode);
   if(randomMode){
-    if(debug) Serial.println(" generate random SSIDs");
+    if(debug) logSerial.println(" generate random SSIDs");
     ssidList.clear();
     ssidList._random();
     randomCounter = 0;
@@ -150,7 +151,7 @@ void Attack::run() {
 
   /* =============== Deauth Attack =============== */
   if (isRunning[0] && currentMillis - prevTime[0] >= 1000) {
-    if (debug) Serial.print("running " + (String)attackNames[0] + " attack...");
+    if (debug) logSerial.print("running " + (String)attackNames[0] + " attack...");
     prevTime[0] = millis();
 
     for (int a = 0; a < apScan.results; a++) {
@@ -193,7 +194,7 @@ void Attack::run() {
 
     stati[0] = (String)packetsCounter[0] + "pkts/s";
     packetsCounter[0] = 0;
-    if (debug) Serial.println(" done");
+    if (debug) logSerial.println(" done");
     if (settings.attackTimeout > 0) {
       attackTimeoutCounter[0]++;
       if (attackTimeoutCounter[0] > settings.attackTimeout) stop(0);
@@ -204,7 +205,7 @@ void Attack::run() {
   int beaconsPerSecond = 10;
   if(settings.beaconInterval) beaconsPerSecond = 1;
   if (isRunning[1] && currentMillis - prevTime[1] >= 1000/beaconsPerSecond) {
-    if (debug) Serial.print("running " + (String)attackNames[1] + " attack...");
+    if (debug) logSerial.print("running " + (String)attackNames[1] + " attack...");
     prevTime[1] = millis();
 
     for (int a = 0; a < ssidList.len; a++) {
@@ -221,7 +222,7 @@ void Attack::run() {
       if (macListChangeCounter / beaconsPerSecond >= settings.macInterval) generate();
     }
     
-    if (debug) Serial.println(" done");
+    if (debug) logSerial.println(" done");
     if (settings.attackTimeout > 0) {
       attackTimeoutCounter[1]++;
       if (attackTimeoutCounter[1] / beaconsPerSecond > settings.attackTimeout) stop(1);
@@ -230,7 +231,7 @@ void Attack::run() {
 
   /* =============== Probe Request Attack =============== */
   if (isRunning[2] && currentMillis - prevTime[2] >= 1000) {
-    if (debug) Serial.print("running " + (String)attackNames[2] + " attack...");
+    if (debug) logSerial.print("running " + (String)attackNames[2] + " attack...");
     prevTime[2] = millis();
 
     for (int a = 0; a < ssidList.len; a++) {
@@ -247,7 +248,7 @@ void Attack::run() {
       if (macListChangeCounter >= settings.macInterval) generate();
     }
     
-    if (debug) Serial.println("done");
+    if (debug) logSerial.println("done");
     if (settings.attackTimeout > 0) {
       attackTimeoutCounter[2]++;
       if (attackTimeoutCounter[2] > settings.attackTimeout) stop(2);
@@ -258,7 +259,7 @@ void Attack::run() {
   if((isRunning[1] || isRunning[2]) && randomMode && currentMillis - randomTime >= 1000){
     randomTime = millis();
     if(randomCounter >= randomInterval){
-      if(debug) Serial.println(" generate random SSIDs");
+      if(debug) logSerial.println(" generate random SSIDs");
       ssidList.clear();
       ssidList._random();
       randomCounter = 0;
@@ -270,15 +271,15 @@ void Attack::run() {
 }
 
 void Attack::start(int num) {
-  Serial.println(num);
+  logSerial.println(num);
   if(!isRunning[num]) {
-    Serial.println(num);
+    logSerial.println(num);
     isRunning[num] = true;
     stati[num] = "...";
     prevTime[num] = millis();_log(num);
     attackTimeoutCounter[num] = 0;
     refreshLed();
-    if (debug) Serial.println("starting " + (String)attackNames[num] + " attack...");
+    if (debug) logSerial.println("starting " + (String)attackNames[num] + " attack...");
     if (num == 0) attackMode_deauth = "STOP";
     else if(num == 1) attackMode_beacon = "STOP";
     if(!settings.multiAttacks){
@@ -291,7 +292,7 @@ void Attack::start(int num) {
 
 void Attack::stop(int num) {
   if(isRunning[num]) {
-    if (debug) Serial.println("stopping " + (String)attackNames[num] + " attack...");
+    if (debug) logSerial.println("stopping " + (String)attackNames[num] + " attack...");
     if (num == 0) attackMode_deauth = "START";
     else if(num == 1) attackMode_beacon = "START";
     isRunning[num] = false;
@@ -375,7 +376,7 @@ size_t Attack::getSize(){
       json = "[";
       json += "\"" + ssidList.get(i) + "\",";
       json += String( ssidList.isEncrypted(i) ) + "";
-      Serial.print(ssidList.isEncrypted(i));
+      logSerial.print(ssidList.isEncrypted(i));
       json += "]";
       if (i != ssidList.len - 1) json += ",";
       jsonSize += json.length();
@@ -391,7 +392,7 @@ size_t Attack::getSize(){
 
 void Attack::sendResults(){
   size_t _size = getSize();
-  if (debug) Serial.print("getting attacks JSON ("+(String)_size+")...");
+  if (debug) logSerial.print("getting attacks JSON ("+(String)_size+")...");
   sendHeader(200, "text/json", _size);
 
   String json = "{\"aps\":[";
@@ -453,21 +454,21 @@ void Attack::sendResults(){
   sendToBuffer(json);
   
   sendBuffer();
-  if (debug) Serial.println("done");
+  if (debug) logSerial.println("done");
 }
 
 void Attack::refreshLed() {
   int numberRunning = 0;
   for (int i = 0; i < sizeof(isRunning); i++) {
     if (isRunning[i]) numberRunning++;
-    //if(debug) Serial.println(numberRunning);
+    //if(debug) logSerial.println(numberRunning);
   }
   if (numberRunning >= 1 && settings.useLed) {
-    if (debug) Serial.println("Attack LED : ON");
+    if (debug) logSerial.println("Attack LED : ON");
     digitalWrite(settings.ledPin, !settings.pinStateOff);
   }
   else if (numberRunning == 0 || !settings.useLed) {
-    if (debug) Serial.println("Attack LED : OFF");
+    if (debug) logSerial.println("Attack LED : OFF");
     digitalWrite(settings.ledPin, settings.pinStateOff);
   }
 }

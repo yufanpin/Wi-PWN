@@ -1,7 +1,8 @@
 #include "NameList.h"
+#include "LogSerial.h"
 
 NameList::NameList() {
-  if ((listLength * nameLength + 6) + 1 > maxSize) Serial.println("ERROR: EEPROM OVERFLOW!");
+  if ((listLength * nameLength + 6) + 1 > maxSize) logSerial.println("ERROR: EEPROM OVERFLOW!");
 }
 
 void NameList::load() {
@@ -24,7 +25,7 @@ void NameList::clear() {
   clients._clear();
   EEPROM.write(romAdr, len);
   EEPROM.commit();
-  Serial.println("nameList cleared");
+  logSerial.println("nameList cleared");
 }
 
 void NameList::save() {
@@ -40,7 +41,7 @@ void NameList::save() {
 
 void NameList::add(Mac client, String name) {
   if (clients.add(client) >= 0) len++;
-  else if (clients.getNum(client) < 0) Serial.println("WARNING: name list is full!");
+  else if (clients.getNum(client) < 0) logSerial.println("WARNING: name list is full!");
   uint8_t _buf[nameLength];
   name.getBytes(_buf, nameLength);
   for (int i = 0; i < nameLength; i++) {

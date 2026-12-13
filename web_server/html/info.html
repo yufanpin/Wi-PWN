@@ -3,56 +3,12 @@ title: info.title
 js: info
 layout: page
 ---
-<div class="card-container">
-	<div class="settingsHeader">{% t info.card-1.header %}</div>
-	<div class="card">
-		<div class="card-content">
-			<p>
-				{{site.translations[site.lang].info.card-1.about
-				| replace_first: '$$', '<a href="https://samdenty99.github.io/about" tabindex="-1" target="blank_"><b>'
-				| replace_first: '$$', '</b></a>'
-				| replace_first: '$$', '<a href="https://spacehuhn.de" tabindex="-1" target="blank_">'
-				| replace_first: '$$', '</a>'
-				| replace_first: '$$', '<a href="https://creativecommons.org/licenses/by-nc/4.0/">'
-				| replace_first: '$$', '</a>'
-				}}
-				{% if site.translations[site.lang].translation.name %}
-					{% if site.translations[site.lang].translation.url %}
-						{% capture translated-by %}<a href="{% t translation.url %}" target="blank_">{% t translation.name %} &#128150;</a>.{% endcapture %}
-						{{site.translations[site.lang].global.translated-by | replace_first: '$$', translated-by | capitalize }}
-					{% else %}
-						{{site.translations[site.lang].global.translated-by | replace_first: '$$', site.translations[site.lang].translation.name | capitalize }} &#128150;.
-					{% endif %}
-				{% endif %}
-			</p>
-			<a href="https://samdenty99.github.io">
-				<h2 class="center a light-text">
-					https://samdd.me
-				</h2>
-			</a>
-		</div>
-		{% comment %}
-		<table>
-			<form method="POST" action="/update" enctype="multipart/form-data" id="ota">
-				<tr>
-					<td class="onlgr2">{% t info.strings.B %}</td>
-					<td>
-						<input type="file" name="update" id="update" accept=".bin">
-						<label for="update" class="button no-caps" tabindex="0"></label>
-					</td>
-					<td>
-						<button onclick="document.getElementById('ota').submit()">{% t info.strings.C %}</button>
-					</td>
-				</tr>
-			</form>
-			<br>
-		</table>
-		{% endcomment %}
-		<div class="card-action">
-			<a href="https://samdenty99.github.io/r?github" target="blank_" class="button">Github</a><a href="https://samdenty99.github.io/projects" class="button right" target="blank_">{% t info.strings.D %}</a>
-		</div>
-	</div>
-</div>
+<!--
+  说明：上游这一页塞满了推广内容（作者个人主页 samdd.me、GitHub/Discord 跳转按钮、
+  Twitter 链接、十来个贡献者名单、外链库列表），对自有 fork 来说全是噪音，
+  而且每个链接都先经过 samdenty99.github.io 的第三方跳转页。现已全部移除，
+  只保留真正有用的设备状态信息 + 许可证要求的一段简短署名。
+-->
 <div class="card-container">
 	<div class="settingsHeader">{% t info.card-2.header %}</div>
 	<div class="card">
@@ -60,7 +16,7 @@ layout: page
 			<tr>
 				<td>{% t info.card-2.table.A %}</td>
 				<td><b id="version"></b></td>
-				<td><button onclick="checkUpdate()" class="secondary onlgr">{% t info.card-2.table.B %}</button><button onclick="checkUpdate()" class="onsmr">{% t info.card-2.table.C %}</button></td>
+				<td></td>
 			</tr>
 			<tr>
 				<td>{% t info.card-2.table.D %}</td>
@@ -78,6 +34,11 @@ layout: page
 				<td id="gateway"></td>
 			</tr>
 			<tr>
+				<td>{% t info.card-6.table.A %}</td>
+				<td><b id="apip"></b></td>
+				<td><span id="apclients"></span></td>
+			</tr>
+			<tr>
 				<td>{% t info.card-2.table.G %}</td>
 				<td>Boot <b>v.<span id="bootversion"></span></b>_m.<span id="bootmode"></span></td>
 				<td>SDK <b id="sdk"></b></td>
@@ -88,9 +49,6 @@ layout: page
 				<td><span id="chipid"></span></td>
 			</tr>
 		</table>
-		<div class="card-action">
-			<a href="https://samdenty99.github.io/r?https://Wi-PWN.samdd.me/discord" target="blank_" class="button">{% t info.strings.E %}</a><a href="https://samdenty99.github.io/projects" class="button right" target="blank_">{% t info.strings.F %}</a>
-		</div>
 	</div>
 </div>
 <div class="card-container">
@@ -123,54 +81,13 @@ layout: page
 			</tr>
 		</table>
 	</div>
-	<hr>
-	<div class="settingsHeader">{% t info.card-4.header %}</div>
+</div>
+<div class="card-container">
+	<div class="settingsHeader">{% t info.card-6.header %}</div>
 	<div class="card">
 		<div class="card-content">
-			<a href="https://github.com/spacehuhn/esp8266_deauther"><b>@spacehuhn</b></a> (Stefan Kremser) 
-			<br>
-			<a href="https://github.com/N0vaPixel" target="_blank">@N0vaPixel</a> (Aur&eacute;lien Hernandez)
-			<br>
-			<a href="https://github.com/SaltyViper" target="_blank">@SaltyViper</a>
-			<br>
-			<a href="https://github.com/tobozo" target="_blank">@tobozo</a>
-			<br>
-			<a href="https://github.com/StijnSimons" target="_blank">@StijnSimons</a> (Stimons)
-			<br>
-			<a href="https://github.com/LarzJ" target="_blank">@LarzJ</a> (Larz Jacobs)
-			<br>
-			<a href="https://github.com/andrbmgi" target="_blank">@andrbmgi</a>
-			<br>
-			<a href="https://github.com/SamuelKlit" target="_blank">@SamuelKlit</a> (Samuel KS)
-			<br>
-			<a href="https://github.com/schinfo" target="_blank">@schinfo</a> (Helmut)
-			<br>
-			<a href="https://github.com/ajnavarro" target="_blank">@ajnavarro</a> (Antonio Navarro Perez)
-			<br>
-			<br>
-			<div class="divider"></div>
-			<br>{% t info.card-4.paragraph-1 %}<br>{{site.translations[site.lang].info.card-4.paragraph-2 | replace_first: '$$', '<a href="https://github.com/samdenty99/Wi-PWN/graphs/contributors">' | replace_first: '$$', '</a>'}}
-		</div>
-	</div>
-	<div class="settingsHeader">{% t info.card-5.header %}</div>
-	<div class="card oh">
-		<div class="card-content">
-			<div class="row">
-				<div class="col-4">Deauth detector</div>
-				<div class="col-8"><a href="https://github.com/spacehuhn/DeauthDetector">https://github.com/spacehuhn/DeauthDetector</a></div>
-			</div>
-			<div class="row">
-				<div class="col-4">Wireshark manufacturer database</div>
-				<div class="col-8"><a href="https://www.wireshark.org/tools/oui-lookup.html">https://www.wireshark.org/tools/oui-lookup</a></div>
-			</div>
-			<div class="row">
-				<div class="col-4">Waves.js</div>
-				<div class="col-8"><a href="https://github.com/fians/Waves">https://github.com/fians/Waves</a></div>
-			</div>
-			<div class="row">
-				<div class="col-4">Material design icons</div>
-				<div class="col-8"><a href="https://materialdesignicons.com">https://materialdesignicons.com</a></div>
-			</div>
+			{% t info.card-6.paragraph-1 %}<br>
+			{% t info.card-6.paragraph-2 %}
 		</div>
 	</div>
 </div>

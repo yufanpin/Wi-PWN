@@ -25,7 +25,7 @@ class ClientScan {
   public:
     ClientScan();
 
-    void start(int _time);
+    void start(int _time, bool _full = false);
     void clearList();
     bool stop();
     void packetSniffer(uint8_t *buf, uint16_t len);
@@ -46,6 +46,13 @@ class ClientScan {
     int timeout = 0;
 
     bool sniffing = false;
+
+    /* true = 完整跨信道扫描（会关闭 SoftAP、跨信道跳转，客户端可能被踢）
+       false = 默认的单信道嗅探（SoftAP 与 STA 均保持在线，客户端不会断） */
+    bool fullScan = false;
+
+    /* 默认模式下实际嗅探的信道 */
+    uint8_t sniffChannel = 0;
   private:
     size_t getSize();
     

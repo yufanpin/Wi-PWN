@@ -97,10 +97,14 @@ function getResults() {
 function scan() {
 	countdownRemaining = scanTime;
 	startCountdown = setInterval(function(){countdown()}, 1000);
-	getResponse("ClientScan.json?time=" + scanTime, function(responseText) {
+	/* 默认只扫当前信道：热点与设备联网都不中断，手机不会被踢下线。
+	   勾选「完整扫描」才带上 full=1，固件会切到已勾选网络的信道依次嗅探。 */
+	var fullBox = getE('fullScan');
+	var full = (fullBox && fullBox.checked) ? "&full=1" : "";
+	getResponse("ClientScan.json?time=" + scanTime + full, function(responseText) {
 		if (responseText == "true") {
 			toggleBtn(true);
-			
+
 		} else {
 			notify("{% t errors.E7 %} (E7)");
 			countdown(true);

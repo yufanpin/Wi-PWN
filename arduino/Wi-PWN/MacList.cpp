@@ -1,4 +1,5 @@
 #include "MacList.h"
+#include "LogSerial.h"
 
 MacList::MacList() {
 
@@ -36,7 +37,7 @@ int MacList::getNum(Mac adr) {
 }
 
 void MacList::info() {
-  Serial.print("Items: " + (String)num + " / " + (String)len + "\n");
+  logSerial.print("Items: " + (String)num + " / " + (String)len + "\n");
   for (int i = 0; i < num; i++) {
     macAdrs[i]._print();
   }

@@ -9,6 +9,12 @@ layout: page
 	</div>
 	<button onclick="scan()" id="startScan" class="button-primary right button-header-2">{% t nav.scan %}</button>
 	<div class="card">
+		<div class="card-content">
+			<label class="checkboxContainer"><input type="checkbox" name="fullScan" id="fullScan" value="false"><label class="checkbox" for="fullScan"></label>
+				{% t users.card-4.header %}
+			</label>
+			<span class="logs-hint">{% t users.card-4.hint %}</span>
+		</div>
 		<table id="users"></table>
 	</div>
 	<hr>

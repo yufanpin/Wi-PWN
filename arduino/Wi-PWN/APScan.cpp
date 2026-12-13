@@ -1,4 +1,5 @@
 #include "APScan.h"
+#include "LogSerial.h"
 
 APScan::APScan() {
 
@@ -6,8 +7,8 @@ APScan::APScan() {
 
 bool APScan::start() {
   if (debug) {
-    Serial.println("starting AP scan...");
-    Serial.println("MAC - Ch - RSSI - Encrypt. - SSID - Hidden");// - Vendor");
+    logSerial.println("starting AP scan...");
+    logSerial.println("MAC - Ch - RSSI - Encrypt. - SSID - Hidden");// - Vendor");
   }
   aps._clear();
   results = 0;
@@ -18,7 +19,7 @@ bool APScan::start() {
   results = WiFi.scanNetworks(false, settings.apScanHidden); // lets scanNetworks return hidden APs. (async = false & show_hidden = true)
   if(results > maxAPScanResults) results = maxAPScanResults;
 
-  if (debug) Serial.println("Scan results: "+(String)results);
+  if (debug) logSerial.println("Scan results: "+(String)results);
   
   for (int i = 0; i < results && i < maxAPScanResults; i++) {
     Mac _ap;
@@ -32,22 +33,22 @@ bool APScan::start() {
     _ssid.toCharArray(names[i], 33);
     //data_getVendor(WiFi.BSSID(i)[0],WiFi.BSSID(i)[1],WiFi.BSSID(i)[2]).toCharArray(vendors[i],9);
     if (debug) {
-      Serial.print((String)i);
-      Serial.print(" - ");
+      logSerial.print((String)i);
+      logSerial.print(" - ");
       _ap._print();
-      Serial.print(" - ");
-      Serial.print(channels[i]);
-      Serial.print(" - ");
-      Serial.print(rssi[i]);
-      Serial.print(" - ");
-      Serial.print(getEncryption(encryption[i]));
-      Serial.print(" - ");
-      Serial.print(names[i]);
-      Serial.print(" - ");
-      Serial.print(hidden[i]);
-      //Serial.print(" - ");
-      //Serial.print(vendors[i]);
-      Serial.println();
+      logSerial.print(" - ");
+      logSerial.print(channels[i]);
+      logSerial.print(" - ");
+      logSerial.print(rssi[i]);
+      logSerial.print(" - ");
+      logSerial.print(getEncryption(encryption[i]));
+      logSerial.print(" - ");
+      logSerial.print(names[i]);
+      logSerial.print(" - ");
+      logSerial.print(hidden[i]);
+      //logSerial.print(" - ");
+      //logSerial.print(vendors[i]);
+      logSerial.println();
     }
   }
 
@@ -64,25 +65,25 @@ bool APScan::start() {
       String _ssid = "test_dbeJwq3tPtJsuWtgULgShD9dxXV";
       _ssid.toCharArray(names[i],33);
 
-      Serial.print((String)i);
-      Serial.print(" - ");
+      logSerial.print((String)i);
+      logSerial.print(" - ");
       _ap._print();
-      Serial.print(" - ");
-      Serial.print(channels[i]);
-      Serial.print(" - ");
-      Serial.print(rssi[i]);
-      Serial.print(" - ");
-      Serial.print(getEncryption(encryption[i]));
-      Serial.print(" - ");
-      Serial.print(names[i]);
-      Serial.println();
+      logSerial.print(" - ");
+      logSerial.print(channels[i]);
+      logSerial.print(" - ");
+      logSerial.print(rssi[i]);
+      logSerial.print(" - ");
+      logSerial.print(getEncryption(encryption[i]));
+      logSerial.print(" - ");
+      logSerial.print(names[i]);
+      logSerial.println();
 
       results++;
     }
     }
   */
 
-  if (debug) Serial.println("scan done");
+  if (debug) logSerial.println("scan done");
   return true;
 }
 
@@ -148,7 +149,7 @@ String APScan::sanitizeJson(String input){
 }
 
 void APScan::sendResults() {
-  if (debug) Serial.print("sending AP scan result JSON ");
+  if (debug) logSerial.print("sending AP scan result JSON ");
 
   size_t _size = 25; // {"aps":[ ... ],"multiAPs":"1"}
   for (int i = 0; i < results && i < maxAPScanResults; i++) {
@@ -184,7 +185,7 @@ void APScan::sendResults() {
   sendToBuffer(json);
 
   for (int i = 0; i < results && i < maxAPScanResults; i++) {
-    if (debug) Serial.print(".");
+    if (debug) logSerial.print(".");
     json = "{";
     json += "\"i\":" + (String)i + ",";
     json += "\"c\":" + (String)getAPChannel(i) + ",";
@@ -210,15 +211,15 @@ void APScan::sendResults() {
   sendToBuffer(json);
   sendBuffer();
 
-  if (debug) Serial.println("done");
+  if (debug) logSerial.println("done");
 
 }
 
 String APScan::getResultsJSON() {
-  if (debug) Serial.print("getting AP scan result JSON ");
+  if (debug) logSerial.print("getting AP scan result JSON ");
   String json = "{ \"aps\":[ ";
   for (int i = 0; i < results && i < maxAPScanResults; i++) {
-    if (debug) Serial.print(".");
+    if (debug) logSerial.print(".");
     json += "{";
     json += "\"i\":" + (String)i + ",";
     json += "\"c\":" + (String)getAPChannel(i) + ",";
@@ -234,23 +235,23 @@ String APScan::getResultsJSON() {
   }
   json += "] }";
   if (debug) {
-    Serial.println(json);
-    Serial.println("done");
+    logSerial.println(json);
+    logSerial.println("done");
   }
   return json;
 }
 
 void APScan::sort() {
-  if (debug) Serial.println("sorting APs ");
+  if (debug) logSerial.println("sorting APs ");
 
   /* I know, it's bubble sort... but it works and that's the main thing! ;) (feel free to improve it tho) */
 
   for (int i = 0; i < results - 1; i++) {
-    Serial.println("--------------");
+    logSerial.println("--------------");
     for (int h = 0; h < results - i - 1; h++) {
 
       if (rssi[h] < rssi[h + 1]) {
-        Serial.println("switched: " + (String)rssi[h] + " > " + (String)rssi[h + 1]);
+        logSerial.println("switched: " + (String)rssi[h] + " > " + (String)rssi[h + 1]);
         int tmpA = channels[h];
         channels[h] = channels[h + 1];
         channels[h + 1] = tmpA;
@@ -279,13 +280,13 @@ void APScan::sort() {
         aps.set(h,aps._get(h+1));
         aps.set(h+1,tmpMac);
 
-      } else Serial.println((String)rssi[h] + " < " + (String)rssi[h + 1]);
+      } else logSerial.println((String)rssi[h] + " < " + (String)rssi[h + 1]);
     }
   }
 }
 
 void APScan::select(int num) {
-  if (debug) Serial.println("select " + (String)num + " - " + !selected[num]);
+  if (debug) logSerial.println("select " + (String)num + " - " + !selected[num]);
   if(num < 0) {
     if(num == -1){
       if(settings.multiAPs) {

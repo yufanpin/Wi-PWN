@@ -1,4 +1,5 @@
 #include "Mac.h"
+#include "LogSerial.h"
 
 Mac::Mac() {
   for (int i = 0; i < 6; i++) {
@@ -51,11 +52,11 @@ String Mac::toString() {
 }
 
 void Mac::_print() {
-  Serial.print(Mac::toString());
+  logSerial.print(Mac::toString());
 }
 
 void Mac::_println() {
-  Serial.println(Mac::toString());
+  logSerial.println(Mac::toString());
 }
 
 uint8_t* Mac::_get() {
