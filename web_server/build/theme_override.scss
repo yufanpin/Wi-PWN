@@ -1,0 +1,180 @@
+// ============================================================
+// Wi-PWN Modern Theme Override · 追加在原 main.css 之后
+// 仅改变视觉，不改动任何 JS 依赖的结构/状态类
+// ============================================================
+:root {
+  --theme-color: #4f46e5;
+  --primary: #4f46e5;
+  --primary-light: rgba(79,70,229,.12);
+  --background: #eef2f8;
+  --surface: #ffffff;
+  --ink: #1e293b;
+  --muted: #64748b;
+  --line: #e2e8f0;
+}
+
+* { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif; }
+
+body {
+  background: var(--background);
+  color: var(--ink);
+}
+
+/* ---------- Top bar ---------- */
+#nav {
+  box-shadow: 0 6px 22px -8px rgba(79,70,229,.6);
+  .main-header {
+    background: rgba(255,255,255,.08);
+    font-weight: 600;
+    letter-spacing: .3px;
+    #logo-img {
+      background: linear-gradient(135deg,#fff 0%,#c7d2fe 100%);
+      border-radius: 9px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.22);
+    }
+    b { color: rgba(255,255,255,.78); font-weight: 400; }
+  }
+  #links a {
+    text-transform: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    transition: background .2s, color .2s;
+    &.active { background: rgba(255,255,255,.12); }
+    &:hover { background: rgba(255,255,255,.08); }
+  }
+}
+
+/* ---------- Layout ---------- */
+.container { width: 92%; max-width: 780px; margin: 18px auto 70px; }
+.main-wrap { top: 118px; }
+
+.card-container { margin-top: 20px; }
+
+.settingsHeader {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  padding-left: 11px;
+  border-left: 3px solid var(--primary);
+  &.button-header, &.button-header-2 { border-left: none; padding-left: 0; }
+  * { color: var(--ink); }
+}
+
+/* ---------- Cards ---------- */
+.card {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px -10px rgba(30,41,59,.25);
+  background: var(--surface);
+  margin: 0 0 20px;
+}
+.card-small {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px -8px rgba(30,41,59,.2);
+  background: var(--surface);
+}
+.card-content { padding: 18px 20px; color: var(--muted); }
+.card-action { padding: 14px 18px; border-top: 1px solid var(--line); }
+.card-header { border-bottom: 1px solid var(--line); }
+.card-title { font-weight: 600; color: var(--ink); }
+
+/* ---------- Buttons ---------- */
+.button, button, input[type='submit'], .attackBtn {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  border-radius: 9px;
+  box-shadow: 0 3px 10px -4px rgba(79,70,229,.6);
+  transition: transform .12s, box-shadow .2s, filter .2s;
+  &:hover { filter: brightness(1.05); }
+  &:active { transform: scale(.97); }
+  &:disabled { filter: grayscale(1); box-shadow: none; background: rgba(0,0,0,.1); }
+}
+.button-primary { background: var(--primary) !important; color: #fff !important; }
+.redBtn { background: #ef4444 !important; color: #fff; }
+.secondary { background: transparent; color: var(--primary); box-shadow: none !important; }
+.card-action a, .secondary { color: var(--primary); }
+.card-action a.light { color: var(--muted); }
+
+/* ---------- Tables ---------- */
+table { border-radius: 12px; }
+table tr:nth-child(1) th {
+  background: #f8fafc;
+  color: var(--muted);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: .5px;
+  font-weight: 600;
+}
+table tr { border-bottom: 1px solid var(--line); }
+td { color: var(--ink); }
+tr td { transition: background .15s; }
+.darken-on-hover:hover { background: rgba(79,70,229,.06); }
+.selected { background: rgba(79,70,229,.1) !important; }
+
+/* ---------- Inputs ---------- */
+.input-container input {
+  border-bottom: 2px solid var(--line) !important;
+  color: var(--ink);
+}
+.input-container input:focus { border-color: var(--primary) !important; }
+.input-container label { color: var(--muted); }
+.input-container input:focus + label,
+.input-container input:valid + label { color: var(--primary) !important; }
+
+/* switch-style checkbox */
+#settings .checkbox, #card-wrapper .checkbox { float: none; }
+label.checkbox {
+  width: 38px;
+  height: 21px;
+  border-radius: 21px;
+  border: 2px solid #cbd5e1;
+  background: #e2e8f0;
+  transition: background .25s, border-color .25s;
+  &:after { background-size: 14px; }
+}
+input[type='checkbox']:checked + label.checkbox {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+/* ---------- Notification ---------- */
+#notification {
+  border-radius: 10px;
+  box-shadow: 0 10px 30px -10px rgba(0,0,0,.5);
+  font-weight: 500;
+}
+
+/* ---------- Footer / attribution ---------- */
+.sub-section-attribution { background: rgba(79,70,229,.08); }
+
+/* ---------- Divider / misc ---------- */
+.divider { background: var(--line); }
+hr { border-color: var(--line); }
+a, .a { color: var(--primary); }
+.light-text { color: #fff !important; }
+#apMAC { border-radius: 6px; background: rgba(79,70,229,.07); }
+
+/* ---------- Setup wizard polish ---------- */
+.container.setup .card.horizontal { border-radius: 16px; }
+
+@media (min-width:800px) {
+  .card-small { min-height: 340px; }
+  .card-small.smaller { min-height: 280px; }
+}
+
+/* ---------- 可见性兜底：即使 JS 挂了，界面也必须能看见 ----------
+ * 上游 .main-wrap 初始 opacity:0，靠 JS 加 .fadeIn 才可见；
+ * 一旦接口回调没执行，整页就是纯白。这里改成 CSS 动画驱动：
+ * 动画结束后停在 opacity:1；即使动画不执行，基础样式也是可见的。 */
+@keyframes wipwn-fadeup {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: none; }
+}
+.main-wrap {
+  opacity: 1;
+  transform: none;
+  animation: wipwn-fadeup .35s ease both;
+}

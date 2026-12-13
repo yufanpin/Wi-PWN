@@ -189,6 +189,23 @@ function fadeIn() {
 	}
 }
 
+/* ------------------------------------------------------------------
+ * 兜底：确保 .main-wrap 一定会显示出来。
+ * .main-wrap 在 CSS 里初始是 opacity:0，靠 JS 加上 .fadeIn 类才变可见。
+ * 只要 AJAX/JSON 出任何意外（解析失败、超时、接口 404），这个类就加不上，
+ * 结果就是整页空白。首页/扫描页等还依赖接口回调才调用 fadeIn()，风险最高。
+ * 这里在页面 load 后无条件补一次，保证任何情况下都能看到界面。
+ * ------------------------------------------------------------------ */
+function ensureVisible() {
+	try {
+		if (typeof mainWrap !== 'undefined' && mainWrap) fadeIn();
+	} catch (e) {}
+}
+if (typeof window !== 'undefined') {
+	window.addEventListener('load', ensureVisible);
+	setTimeout(ensureVisible, 1500);
+}
+
 /* Set meta color */
 	defaultMetaColor();
 

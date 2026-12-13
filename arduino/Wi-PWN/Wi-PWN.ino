@@ -32,7 +32,13 @@
 // Settings //
 
 //#define USE_DISPLAY         /* <-- uncomment that if you want to use the display */
-#define GPIO0_DEAUTH_BUTTON   /* <-- Enable using GPIO0 (Flash button on NodeMCUs) as a deauth attack toggle (CAN LEAD TO LED BLINKING BUG!)*/
+// 默认关闭 GPIO0 按键功能。
+// 原因：NodeMCU 的 GPIO0 由 DTR 驱动，任何串口工具（arduino-cli / esptool / 串口助手 / Python pyserial）
+// 打开 COM 口时都会把 DTR 拉低几十到几百毫秒。旧实现只看电平，于是「打开串口」会被误判成
+// 按下 Flash 按钮，从而：1) 重建 SoftAP（把已连上的客户端全部踢掉，正在加载的网页变成白屏）
+//                2) 对周围所有 AP 发起 deauth 攻击（把自己的热点客户端、乃至家里路由器的客户端一起打掉）。
+// 如果确实要用这个按键，取消下面这行的注释即可——代码里已加 2 秒持续按住才生效的防抖，串口瞬时脉冲不会误触发。
+//#define GPIO0_DEAUTH_BUTTON   /* <-- Enable using GPIO0 (Flash button on NodeMCUs) as a deauth attack toggle (CAN LEAD TO LED BLINKING BUG!)*/
 #define resetPin 4            /* <-- comment out or change if you need GPIO 4 for other purposes */
 //#define USE_LED16           /* <-- for the Pocket ESP8266 which has a LED on GPIO 16 to indicate if it's running */
 //#define USE_CAPTIVE_PORTAL  /* <-- enable captive portal (redirects all pages to 192.168.4.1), Wi-PWN page is available on /wipwn, passwords are accessed using /wipwn.log */
@@ -114,6 +120,7 @@ bool detecting = false;
 unsigned long dC = 0;
 unsigned long prevTime = 0;
 unsigned long curTime = 0;
+unsigned long gpio0LowSince = 0;   /* GPIO0 按键防抖：记录持续拉低的起始时间，避免串口 DTR 瞬时脉冲被误判为按键 */
 int curChannel = settings.detectorChannel;
 
 NameList nameList;
@@ -941,7 +948,12 @@ void loop() {
       // Short-press = LED blink + toggle deauth attack on networks selected
       //               If no networks are selected, then deauth all
       // Make sure the device has been powered on for at least 10 seconds (prevents bootloop issue)
-      if(digitalRead(0) == LOW && millis() > 10000) {
+      // 必须持续按住 >= 2 秒才算按键：串口工具打开 COM 口时 DTR 会把 GPIO0 拉低几十~几百毫秒，
+      // 若不防抖，打开串口就会重建 SoftAP（客户端被踢、网页变白屏）并对全网发起 deauth。
+      if(digitalRead(0) == LOW) {
+        if(gpio0LowSince == 0) gpio0LowSince = millis();
+        if(millis() - gpio0LowSince >= 2000 && millis() > 10000) {
+        gpio0LowSince = 0; /* 重新武装 */
         Serial.println("FLASH button (GPIO0) pressed!");
         if(apScan.selectedSum == 0) {
           Serial.println("No networks selected... selecting & deauthing all networks");
@@ -986,6 +998,9 @@ void loop() {
           }
         }
         delay(400);
+      }
+      } else {
+        gpio0LowSince = 0; /* 松开即重新武装 */
       }
 
 

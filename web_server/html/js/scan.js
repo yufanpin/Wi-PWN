@@ -49,6 +49,7 @@ function getResults() {
 			log("INVALID   ~ ", responseText, false)
 			console.error(err)
 			notify('{% t errors.E98 %}');
+			fadeIn(); /* 接口返回非 JSON 时也要保证页面可见，否则 .main-wrap 停在 opacity:0 变成白屏 */
 			return
 		}
 		res.aps = res.aps.sort(compare);
